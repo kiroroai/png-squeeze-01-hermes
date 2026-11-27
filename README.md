@@ -19,8 +19,9 @@ of a set in a single run, writing each back as the smallest valid PNG it can.
    with PLTE + tRNS), grey, grey+alpha, RGB, or RGBA — whichever compresses
    smallest.
 4. **Filter search**: tries seven whole-image filter strategies for real —
-   per-row adaptive (sum-of-absolute-values cost), all-Paeth, all-Sub,
-   all-Up, all-Avg, all-None — deflates each at zlib level 9 and keeps the
+   per-row adaptive (sum-of-absolute-values cost), per-row adaptive0
+   (fewest-non-zero-bytes cost), all-Paeth, all-Sub, all-Up, all-Avg,
+   all-None — deflates each at zlib level 9 and keeps the
    smallest; the winning stream is also tried with `Z_FILTERED` and
    `memLevel: 9`.
 5. **Strict writer**: IHDR, PLTE, tRNS, IDAT, IEND only, bit depth 8, not
