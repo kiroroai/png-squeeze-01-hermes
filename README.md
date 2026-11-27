@@ -18,7 +18,7 @@ of a set in a single run, writing each back as the smallest valid PNG it can.
 3. **Smallest loss-less representation per instance**: palette (≤256 colours,
    with PLTE + tRNS), grey, grey+alpha, RGB, or RGBA — whichever compresses
    smallest.
-4. **Filter search**: tries six whole-image filter strategies for real —
+4. **Filter search**: tries seven whole-image filter strategies for real —
    per-row adaptive (sum-of-absolute-values cost), all-Paeth, all-Sub,
    all-Up, all-Avg, all-None — deflates each at zlib level 9 and keeps the
    smallest; the winning stream is also tried with `Z_FILTERED` and

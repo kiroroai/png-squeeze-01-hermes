@@ -5,9 +5,10 @@
 //   3. picks the smallest loss-less representation per instance (palette /
 //      grey / grey+alpha / RGB / RGBA),
 //   4. chooses the best of the five PNG filters per row (sum-of-absolute-value
-//      cost, the classic libpng heuristic), and in fact tries four whole-image
-//      filter strategies for real (adaptive, all-Paeth, all-Sub, all-Up) and
-//      keeps the smallest deflated result,
+//      cost, the classic libpng heuristic), and in fact tries seven whole-image
+//      filter strategies for real (two adaptive per-row heuristics — the
+//      sum-of-absolute cost and a fewest-non-zero-bytes cost — all-Paeth,
+//      all-Sub, all-Up, all-Avg, all-None) and keeps the smallest result,
 //   5. compresses the filtered stream with zlib level 9 (a couple of variants,
 //      keeps the smallest), and writes a strict PNG (IHDR, PLTE, tRNS, IDAT,
 //      IEND only, bit depth 8, not interlaced).
@@ -345,7 +346,7 @@ function bestDeflate(filtered: Uint8Array): Uint8Array {
   return best;
 }
 
-const STRATEGIES: FilterStrategy[] = ['adaptive', 'paeth', 'sub', 'up', 'avg', 'none'];
+const STRATEGIES: FilterStrategy[] = ['adaptive', 'adaptive0', 'paeth', 'sub', 'up', 'avg', 'none'];
 
 function writePng(
   width: number,
