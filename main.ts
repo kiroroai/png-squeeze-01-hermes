@@ -5,10 +5,10 @@
 //   3. picks the smallest loss-less representation per instance (palette /
 //      grey / grey+alpha / RGB / RGBA),
 //   4. chooses the best of the five PNG filters per row (sum-of-absolute-value
-//      cost, the classic libpng heuristic), and in fact tries seven whole-image
-//      filter strategies for real (two adaptive per-row heuristics — the
-//      sum-of-absolute cost and a fewest-non-zero-bytes cost — all-Paeth,
-//      all-Sub, all-Up, all-Avg, all-None) and keeps the smallest result,
+//      cost, the classic libpng heuristic), and in fact runs a tournament of
+//      six whole-image filter strategies for real (adaptive, all-Paeth,
+//      all-Sub, all-Up, all-Avg, all-None), deflates each, and keeps the
+//      smallest result,
 //   5. compresses the filtered stream with zlib level 9 (a couple of variants,
 //      keeps the smallest), and writes a strict PNG (IHDR, PLTE, tRNS, IDAT,
 //      IEND only, bit depth 8, not interlaced).
@@ -208,7 +208,7 @@ function decodePng(buf: Uint8Array): Decoded {
  *  the others use one filter for every row. Returns the filtered stream:
  *  height rows, each one filter byte + rowBytes. */
 type FilterStrategy = 'adaptive' | 'adaptive0' | 'paeth' | 'sub' | 'up' | 'avg' | 'none';
-function filterRows(
+function filterStream(
   planar: Uint8Array,
   width: number,
   height: number,
@@ -337,7 +337,7 @@ function ihdr(width: number, height: number, colorType: number): Uint8Array {
 }
 
 /** Compress a filtered stream, trying a few zlib variants, keep smallest. */
-function bestDeflate(filtered: Uint8Array): Uint8Array {
+function smallestDeflate(filtered: Uint8Array): Uint8Array {
   const a = deflateSync(filtered, { level: 9 });
   const b = deflateSync(filtered, { level: 9, strategy: zlibConstants.Z_FILTERED });
   let best = a.length <= b.length ? a : b;
@@ -346,7 +346,7 @@ function bestDeflate(filtered: Uint8Array): Uint8Array {
   return best;
 }
 
-const STRATEGIES: FilterStrategy[] = ['adaptive', 'adaptive0', 'paeth', 'sub', 'up', 'avg', 'none'];
+const FILTER_TOURNAMENT: FilterStrategy[] = ['adaptive', 'paeth', 'sub', 'up', 'avg', 'none'];
 
 function writePng(
   width: number,
@@ -362,8 +362,8 @@ function writePng(
   // all-Paeth trial guarantees we never do worse than a fixed-Paeth encoder.
   let bestFiltered: Uint8Array | null = null;
   let bestZ: Uint8Array | null = null;
-  for (const strategy of STRATEGIES) {
-    const filtered = filterRows(planar, width, height, bpp, strategy);
+  for (const strategy of FILTER_TOURNAMENT) {
+    const filtered = filterStream(planar, width, height, bpp, strategy);
     const z = deflateSync(filtered, { level: 9 });
     if (bestZ === null || z.length < bestZ.length) {
       bestZ = z;
